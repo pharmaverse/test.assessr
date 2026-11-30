@@ -58,7 +58,12 @@ get_test_metadata <- function(executor = NULL) {
 #' @export
 get_pkg_name <- function(input_string) {
   
-  # check if input string is a file path or filename   
+  # treat Windows backslashes as separators and drop trailing separators so
+  # paths from Windows, Linux and macOS are handled identically
+  input_string <- stringr::str_replace_all(input_string, "\\\\", "/")
+  input_string <- stringr::str_remove(input_string, "/+$")
+  
+  # check if input string is a file path or filename
   test_string <-  stringr::str_match(input_string, "/")  
   
   if (any(is.na(test_string)) == FALSE) {
@@ -70,7 +75,8 @@ get_pkg_name <- function(input_string) {
   # extract package name
   pkg_disp <- stringr::str_extract(input_string, "[^-|_]+")
   
-  return(pkg_disp)
+  # stringr >= 1.6.0 preserves input names; drop them so identical() works
+  return(unname(pkg_disp))
 }
 
 
